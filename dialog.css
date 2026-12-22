@@ -56,11 +56,18 @@ dialog.lm-dialog {
   align-self: stretch;
 }
 .lm-dialog .lm-note {
-  margin: 0 0 20px;
+  margin: 0 0 12px;
   font: inherit;
   font-size: 16px;
-  line-height: 1.45;
+  line-height: 1.4;
   overflow-wrap: anywhere;
+}
+.lm-dialog .lm-label {
+  margin-bottom: 6px;
+  font-size: 15px;
+}
+.lm-dialog .lm-content > .lm-note {
+  color: inherit;
 }
 .lm-dialog .lm-options, .lm-dialog .lm-chats {
   display: grid;
@@ -100,6 +107,72 @@ dialog.lm-dialog {
   border-radius: 12px;
   overflow-wrap: anywhere;
 }
+.lm-prices {
+  --first-col: clamp(52px, 17vw, 124px);
+  --regular-col: clamp(62px, 20vw, 140px);
+  --contact-col: clamp(52px, 16vw, 90px);
+  margin-right: -6px;
+}
+.lm-price-head, .lm-price-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--contact-col);
+  align-items: center;
+}
+.lm-price-head {
+  position: sticky;
+  top: -6px;
+  z-index: 1;
+  padding: 8px 0;
+  background: #fffefb;
+  color: var(--muted);
+  font-size: clamp(12px, 3.5vw, 15px);
+}
+.lm-contact, .lm-price-head :last-child {
+  width: 44px;
+  justify-self: end;
+  text-align: center;
+}
+.lm-price-row {
+  border-top: 1px solid var(--line);
+}
+.lm-prices .lm-price-row .lm-option {
+  justify-content: flex-start;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  min-height: clamp(44px, 6vh, 54px);
+  font-size: clamp(14px, 4.2vw, 18px);
+  letter-spacing: -.025em;
+}
+.lm-rates .lm-price-head {
+  grid-template-columns: minmax(0, 1fr) var(--first-col) var(--regular-col) var(--contact-col);
+}
+.lm-rates .lm-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) var(--first-col) var(--regular-col);
+  gap: 0;
+  font-variant-numeric: tabular-nums;
+}
+.lm-rates .lm-price-row .lm-option svg {
+  width: 1em;
+  height: 1em;
+  padding-left: 3px;
+}
+.lm-first, .lm-regular {
+  text-align: right;
+  white-space: nowrap;
+}
+.lm-first {
+  color: var(--lm-accent);
+  font-weight: 650;
+}
+.lm-dialog .lm-contact {
+  color: var(--lm-accent);
+  border-radius: 50%;
+}
+.lm-prices :is(a, button) {
+  scroll-margin-top: 42px;
+}
 .lm-dialog :is(.lm-back, .lm-option) svg {
   flex: none;
   width: 18px;
@@ -120,7 +193,7 @@ dialog.lm-dialog {
   outline-offset: 2px;
 }
 @media (hover: hover) {
-  .lm-dialog :is(.lm-option, .lm-close):hover {
+  .lm-dialog :is(.lm-option, .lm-close, .lm-contact):hover {
     background: rgb(36 25 12 / 5%);
     border-color: var(--lm-accent);
   }
@@ -141,6 +214,13 @@ dialog.lm-dialog {
   width: fit-content;
 }
 @media (max-width: 660px) {
+  .lm-dialog:not(.lm-video) .lm-panel {
+    gap: 6px;
+  }
+  .lm-dialog .lm-note {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
   .lm-dialog .lm-options {
     grid-template-columns: 1fr;
     gap: 5px;
@@ -152,5 +232,13 @@ dialog.lm-dialog {
 @media (max-width: 380px) {
   .lm-dialog .lm-chats {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 359px) {
+  dialog.lm-dialog:not(.lm-video) {
+    --lm-pad: 12px;
+  }
+  .lm-dialog:not(.lm-video) .lm-title {
+    font-size: 20px;
   }
 }

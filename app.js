@@ -24,7 +24,21 @@
     ['Рыбинск', 'rybinsk', 41],
     ['Череповец', 'cherepovets', 42],
     ['Ярославль', 'yaroslavl', 42]
-  ].map(([name, slug, line]) => ({ name, href: 'https://epilyaziya.ru/' + slug + '/', line: lines[line] }));
+  ].map(([name, slug, line]) => ({ name, slug, href: 'https://epilyaziya.ru/' + slug + '/', line: lines[line] }));
+
+  // Разовая цена из #price. Во Владимире берём колонку «1 сеанс» без абонемента.
+  const rates = new Map([
+    ['Лицо', { title: 'Лицо полностью', regular: 3310, vladimir: 3650 }],
+    ['Подмышки', { regular: 1330, vladimir: 1450 }],
+    ['Бикини', { title: 'Бикини классическое', regular: 1840, vladimir: 2000 }],
+    ['Ноги', { title: 'Ноги полностью', regular: 5690, vladimir: 6250 }],
+    ['Руки', { title: 'Руки полностью', regular: 3310, vladimir: 3650 }],
+    ['Всё тело', { regular: 11380, vladimir: 12550 }],
+    ['Подмышки + бикини', { regular: 3970, vladimir: 4350 }],
+    ['Подмышки + бикини + голени', { regular: 6880, vladimir: 7550 }],
+    ['Подмышки + бикини + голени + бёдра', { regular: 9550, vladimir: 10500 }]
+  ]);
+  const rubles = amount => amount.toLocaleString('ru-RU', { useGrouping: true }) + '\u00a0₽';
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -129,42 +143,88 @@
     return link;
   }
 
-  function chooseCity(dialog, title, content, mode, zone) {
-    const heading = mode === 'contact' ? 'Контакты студии' : 'Выберите город';
-    title.textContent = heading;
-    if (mode === 'prices') {
-      const prefix = zone ? 'Вы выбрали «' + zone + '». ' : '';
-      content.append(element('p', 'lm-note', prefix + 'Откроется полный прайс города.'));
+  function priceRow(city, link, rate, contact) {
+    const row = element('div', 'lm-price-row');
+    if (rate) {
+      const single = city.slug === 'vladimir' ? rate.vladimir : rate.regular;
+      const first = rubles(single / 2);
+      const regular = rubles(single);
+      link.append(element('span', 'lm-first', first), element('span', 'lm-regular', regular));
+      link.setAttribute('aria-label', city.name + '. Первый сеанс ' + first + ', обычный ' + regular + '. Открыть прайс');
     }
-    const options = element('div', 'lm-options');
-    content.append(options);
+    contact.setAttribute('aria-label', city.name + ' — связаться со студией');
+    contact.append(icon('M21 11a9 9 0 0 1-9 9H3l1.6-4A9 9 0 1 1 21 11ZM8 10h8m-8 4h5'));
+    row.append(link, contact);
+    return row;
+  }
+
+  function chooseCity(dialog, title, content, mode, zone) {
+    const prices = mode === 'prices';
+    const rate = prices && rates.get(zone);
+    const heading = rate ? rate.title || zone : mode === 'contact' ? 'Контакты студии' : 'Выберите город';
+    title.textContent = heading;
+    const note = element('p', 'lm-note', 'Если первая процедура не понравится, платить не нужно. Объяснять причину не придётся.');
+    const picker = element('div');
+    content.append(note, picker);
+    const options = element('div', prices ? 'lm-prices' : 'lm-options');
+    if (prices) {
+      picker.append(element('p', 'lm-note', rate
+        ? 'Расчёт для первого сеанса — 50% от разовой цены без абонемента.'
+        : 'Откроется полный прайс города.'));
+      const head = element('div', 'lm-price-head');
+      head.append(element('span', '', 'Прайс города'));
+      if (rate) {
+        options.classList.add('lm-rates');
+        head.append(element('span', 'lm-first', 'Первый'), element('span', 'lm-regular', 'Обычный'));
+      }
+      head.append(element('span', '', 'Связь'));
+      options.append(head);
+    }
+    picker.append(options);
+
+    function showContact(city, choice) {
+      const offset = content.scrollTop;
+      title.textContent = city.name;
+      const { label, tel, max } = city.line;
+      const local = city.slug === 'vladimir';
+      const phone = element('a', 'lm-phone', local ? '+7 (900) 480-00-68' : label);
+      phone.href = 'tel:' + (local ? '+79004800068' : tel);
+      const chats = element('div', 'lm-chats');
+      chats.append(externalLink('Telegram', 'https://t.me/' + tel), externalLink('MAX', max));
+      const back = element('button', 'lm-back', prices ? 'Вернуться к ценам' : 'Выбрать другой город');
+      back.prepend(icon('M19 12H5m7-7-7 7 7 7'));
+      back.addEventListener('click', () => {
+        title.textContent = heading;
+        content.replaceChildren(note, picker);
+        content.scrollTop = offset;
+        choice.focus();
+      });
+      content.replaceChildren(note);
+      if (local) content.append(element('p', 'lm-label', 'Запись в студию'));
+      content.append(phone);
+      if (local) content.append(element('p', 'lm-label', 'Написать в сеть LaserMax'));
+      content.append(chats, back);
+      content.scrollTop = 0;
+      phone.focus();
+    }
+
     for (const city of cities) {
-      if (mode !== 'contact') {
-        const link = cityLink(city, 'lm-option', mode === 'prices');
-        link.addEventListener('click', () => dialog.close());
-        options.append(link);
+      if (mode === 'contact') {
+        const choice = element('button', 'lm-option', city.name);
+        choice.append(icon('M9 5l7 7-7 7'));
+        choice.addEventListener('click', () => showContact(city, choice));
+        options.append(choice);
         continue;
       }
-      const choice = element('button', 'lm-option', city.name);
-      choice.append(icon('M9 5l7 7-7 7'));
-      choice.addEventListener('click', () => {
-        title.textContent = city.name;
-        const { label, tel, max } = city.line;
-        const phone = element('a', 'lm-phone', label);
-        phone.href = 'tel:' + tel;
-        const chats = element('div', 'lm-chats');
-        chats.append(externalLink('Telegram', 'https://t.me/' + tel), externalLink('MAX', max));
-        const back = element('button', 'lm-back', 'Выбрать другой город');
-        back.prepend(icon('M19 12H5m7-7-7 7 7 7'));
-        back.addEventListener('click', () => {
-          title.textContent = heading;
-          content.replaceChildren(options);
-          choice.focus();
-        });
-        content.replaceChildren(phone, chats, back);
-        phone.focus();
-      });
-      options.append(choice);
+      const link = cityLink(city, 'lm-option', prices);
+      link.addEventListener('click', () => dialog.close());
+      if (prices) {
+        const contact = element('button', 'lm-contact');
+        contact.addEventListener('click', () => showContact(city, contact));
+        options.append(priceRow(city, link, rate, contact));
+      } else {
+        options.append(link);
+      }
     }
   }
 
@@ -217,19 +277,24 @@
     });
   });
 
-  const sections = document.querySelectorAll('main section[id]');
+  const sections = document.querySelectorAll('main section[id], footer[id]');
   function currentSection() {
     if (scrollY < 2) return 'top';
-    const mark = innerHeight * 0.25;
+    const inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const mark = (innerHeight + inset) / 2;
+    const anchor = location.hash.slice(1);
     const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
     let nearest = 'top';
     let distance = Infinity;
     for (const section of sections) {
       const { top, bottom, height } = section.getBoundingClientRect();
       if (!height || bottom <= 0 || top >= innerHeight) continue;
+      // Сохраняем короткий раздел у якоря, пока его верх остаётся под шапкой.
+      const id = section.id === 'home' ? 'top' : section.id;
+      if (!atEnd && section.id === anchor && Math.abs(top - inset) < 2) return id;
       const gap = Math.max(0, top - mark, mark - bottom);
       if (atEnd || gap <= distance) {
-        nearest = section.id === 'home' ? 'top' : section.id;
+        nearest = id;
         distance = gap;
       }
     }
@@ -240,4 +305,30 @@
     const sync = () => { link.href = href + '#' + encodeURIComponent(currentSection()); };
     for (const event of ['focus', 'pointerdown', 'contextmenu', 'click']) link.addEventListener(event, sync);
   }
+})();
+
+(() => {
+  const items = [...document.querySelectorAll('#questions details')];
+  const other = document.querySelector('a[data-version]:not([aria-current])');
+  if (!items.length || !other) return;
+
+  const key = 'lasermax.faq:' + new URL('.', location.href).pathname;
+  try {
+    const saved = sessionStorage.getItem(key);
+    sessionStorage.removeItem(key);
+    if (saved && location.hash === '#questions') {
+      const { path, open } = JSON.parse(saved);
+      if (path === location.pathname && Array.isArray(open) && open.length === items.length) {
+        items.forEach((item, i) => { item.open = open[i] === true; });
+      }
+    }
+  } catch { /* Без доступа к хранилищу остаётся исходная разметка. */ }
+
+  other.addEventListener('click', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        other.origin !== location.origin || other.hash !== '#questions') return;
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ path: other.pathname, open: items.map(item => item.open) }));
+    } catch { /* Переход работает и при запрете записи. */ }
+  });
 })();

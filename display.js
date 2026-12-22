@@ -11,7 +11,6 @@
    document.querySelector('.controls span').textContent = '0' + (index + 1) + ' / 03';
   });
  });
- document.querySelector('[data-jump]')?.addEventListener('click', () => location.hash = 'zones');
  if (document.body.matches('.day')) {
    const photos = {ivanovo:63,vologda:64,kostroma:65,yaroslavl:66,arhangelsk:67,cherepovets:68,rybinsk:69,petrozavodsk:70,vladimir:71};
    for (const link of document.querySelectorAll('.city')) {
