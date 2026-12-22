@@ -113,10 +113,16 @@ span.crop:before {content:"";position:absolute;top:50%;left:50%;transform:transl
 .crop.z2:before {background-position:0 100%}
 .crop.z3:before {background-position:100% 100%}
 .mini .crop {width:100%;aspect-ratio:1;border-radius:12px}
-.featured .railNav {margin:12px auto 0;gap:0;border-radius:40px;justify-content:space-evenly;background:#fffefae6}
-.featured .railNav button {box-shadow:none;font-size:14px;min-width:0;flex:1;padding-inline:5px}
-.featured output {min-width:3.4em;font-size:14px}
-.featured [data-auto] {color:var(--accent)}
+.featured {position:relative;--arrow-space:clamp(20px,1.9vw,32px)}
+.featured .railNav {position:absolute;inset:0;margin:0;pointer-events:none}
+.featured .railNav button {position:absolute;pointer-events:auto;min-width:0;min-height:0;box-shadow:none;padding:0}
+.featured .railNav :is([data-prev],[data-next]) {top:50%;translate:0 -50%;width:44px;height:44px;color:#38231c;opacity:.57;background:none;transition:opacity .22s}
+.featured [data-prev] {left:calc(-22px - var(--arrow-space))}
+.featured [data-next] {right:calc(-22px - var(--arrow-space))}
+.featured .railNav svg {width:26px;height:26px;stroke-width:2;filter:drop-shadow(0 1px 2px #fff9)}
+.featured .railNav button:is(:hover,:focus-visible,:active) {opacity:1}
+.featured output,.featured .railNav [data-auto]:not(:focus-visible) {position:absolute;clip-path:inset(50%);width:1px;height:1px;min-width:0;overflow:hidden;white-space:nowrap;pointer-events:none}
+.featured .railNav [data-auto]:focus-visible {left:50%;top:0;translate:-50% -50%;color:var(--accent);background:#fff;padding:8px 16px}
 .firstSteps {display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:12px 24px;border-bottom:1px solid var(--line);font-size:var(--caption);font-weight:500}
 .advice,.faces {display:flex;align-items:center}
 .advice {gap:12px;text-align:left;font-size:var(--caption);line-height:1.45}
@@ -149,9 +155,6 @@ span.crop:before {content:"";position:absolute;top:50%;left:50%;transform:transl
  .day .heroText .pill {padding-inline:.93em;font-size:13px}
  .day .assurance {font-size:15px}
  .featured {--shown:1;width:23vw}
- .featured .railNav {display:grid;grid-template-columns:1fr 1fr;border-radius:16px;margin-top:8px}
- .featured .railNav button {font-size:13px}
- .featured [data-auto] {grid-area:2/1}
  .firstSteps a:last-child {display:none}
 }
 @media(max-width:720px){
@@ -181,13 +184,13 @@ span.crop:before {content:"";position:absolute;top:50%;left:50%;transform:transl
  .day .portrait {height:82%;left:55%;top:11%}
  .day .heroText {max-width:none;top:0;height:var(--heightScene);align-content:end;padding-bottom:20px}
  .type {top:20%}
- .featured {width:100%;filter:none;--gutter:10px}
+ .featured {--side:max(0px,30px - var(--x));--arrow-space:16px;width:auto;margin-inline:var(--side);filter:none;--gutter:10px}
+ .featured .railNav svg {width:20px;height:20px}
  .mini {display:grid;align-items:center;grid-template-columns:38% 1fr;gap:9px;padding:6px;border-radius:14px}
  .mini .crop {border-radius:9px}
  .minifo {padding:0;gap:3px}
  .minifo strong {font-size:clamp(14px,3.8vw,18px)}
  .minifo span {font-size:clamp(12px,3.3vw,14px)}
- .featured .railNav {background:none;margin-top:6px}
  .firstSteps {padding-block:12px 20px;justify-content:center}
  .firstSteps a {display:none}
  .advice b {font-size:15px}
@@ -198,7 +201,8 @@ span.crop:before {content:"";position:absolute;top:50%;left:50%;transform:transl
 @media(max-width:365px){
  .heroText .pill,.day .heroText .pill {font-size:13px;padding-inline:1.1em}
  .assurance {font-size:15px}
- .featured {--gutter:6px}
+ .featured {--gutter:6px;--side:calc(25px - var(--x));--arrow-space:13px}
+ .featured .railNav svg {width:18px;height:18px}
  .mini {gap:6px;grid-template-columns:34% 1fr}
  .minifo strong {font-size:13px}
  .faces img {width:34px}

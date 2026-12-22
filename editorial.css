@@ -146,7 +146,6 @@ details p {padding:0 32px 20px 0;max-width:72ch}
 @media(min-width:721px) and (max-width:1000px) {
  .day .heroText .discount {font-size:clamp(17px,2.2vw,19px)}
  .day .portrait {left:58%}
- .featured .railNav:has([data-auto][hidden]) {display:flex}
  .split,.night #questions {grid-template-columns:36% minmax(0,1fr)}
  .night .zone {gap:18px;grid-template-columns:80px .8fr 1.2fr auto}
  .night .steps {gap:20px}
