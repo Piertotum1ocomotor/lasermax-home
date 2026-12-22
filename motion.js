@@ -43,7 +43,7 @@
         {duration:480, delay, easing:curve, fill:'backwards'});
     }
   },{rootMargin:'0px 0px -18px'});
-  const selectors = 'main section:not(#home) h2, .zone, .specialist, .proof article, .notes article, .spreads article, .steps article, .review blockquote, .day .pair, .end h2';
+  const selectors = 'main section:not(#home) h2, .zone, .notes article, .benefit, .steps article, .review blockquote, .end h2';
   document.querySelectorAll(selectors).forEach(node => {
     if (node.getBoundingClientRect().top >= innerHeight-10) watch.observe(node);
   });

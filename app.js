@@ -69,7 +69,10 @@
   function cityLink(city, className, prices = false) {
     const link = element('a', className);
     link.href = city.href + (prices ? '#price' : '');
-    link.append(element('span', '', city.name), icon('M5 19 19 5 M6 5h13v13'));
+    if (className === 'city' && document.body.matches('.day')) {
+      link.append(icon('M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM12 12a3 3 0 1 0 0-6 3 3 0 1 0 0 6'));
+    }
+    link.append(element('span', '', city.name));
     return link;
   }
 
@@ -77,40 +80,6 @@
   if (list) {
     const links = cities.map(city => cityLink(city, 'city'));
     list.replaceChildren(...links);
-    const search = document.querySelector('[data-search]');
-    const clear = document.querySelector('[data-clear]');
-    const empty = document.querySelector('[data-empty]');
-    function filter() {
-      const value = search.value.trim().toLowerCase();
-      links.forEach(link => {
-        link.hidden = !link.textContent.toLowerCase().includes(value);
-      });
-      if (clear) clear.hidden = !search.value;
-      if (empty) empty.hidden = links.some(link => !link.hidden);
-    }
-    if (search) {
-      function updateSearch() {
-        filter();
-        const state = { ...history.state };
-        if (search.value) state.lmCitySearch = search.value;
-        else delete state.lmCitySearch;
-        history.replaceState(state, '');
-      }
-      function restoreSearch() {
-        search.value = history.state?.lmCitySearch ?? '';
-        filter();
-      }
-      search.addEventListener('input', updateSearch);
-      window.addEventListener('pageshow', restoreSearch);
-      window.addEventListener('popstate', restoreSearch);
-      clear?.addEventListener('click', event => {
-        event.preventDefault();
-        search.value = '';
-        updateSearch();
-        search.focus();
-      });
-      restoreSearch();
-    }
   }
 
   const toggle = document.querySelector('[data-toggle]');
@@ -139,7 +108,6 @@
     link.href = href;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.append(icon('M5 19 19 5 M6 5h13v13'));
     return link;
   }
 
@@ -192,7 +160,6 @@
       const chats = element('div', 'lm-chats');
       chats.append(externalLink('Telegram', 'https://t.me/' + tel), externalLink('MAX', max));
       const back = element('button', 'lm-back', prices ? 'Вернуться к ценам' : 'Выбрать другой город');
-      back.prepend(icon('M19 12H5m7-7-7 7 7 7'));
       back.addEventListener('click', () => {
         title.textContent = heading;
         content.replaceChildren(note, picker);
@@ -211,7 +178,6 @@
     for (const city of cities) {
       if (mode === 'contact') {
         const choice = element('button', 'lm-option', city.name);
-        choice.append(icon('M9 5l7 7-7 7'));
         choice.addEventListener('click', () => showContact(city, choice));
         options.append(choice);
         continue;
@@ -228,16 +194,6 @@
     }
   }
 
-  function studioVideo(title, content) {
-    title.textContent = 'О сети студий LaserMax';
-    const frame = element('iframe', 'lm-player');
-    frame.title = title.textContent;
-    frame.src = 'https://vk.ru/video_ext.php?oid=-232685245&id=456239030&hd=3';
-    frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock';
-    frame.allowFullscreen = true;
-    content.append(frame, externalLink('Открыть в VK Видео', 'https://vkvideo.ru/video-232685245_456239030'));
-  }
-
   function openDialog(trigger) {
     const returnTo = nav?.contains(trigger) && nav.classList.contains('is-open') ? toggle : trigger;
     const dialog = element('dialog', 'lm-dialog');
@@ -251,25 +207,20 @@
     const content = element('div', 'lm-content');
     panel.append(title, close, content);
     dialog.append(panel);
-    if (trigger.hasAttribute('data-video')) {
-      dialog.classList.add('lm-video');
-      studioVideo(title, content);
-    } else {
-      chooseCity(dialog, title, content, trigger.dataset.open, trigger.dataset.zone?.trim());
-    }
+    chooseCity(dialog, title, content, trigger.dataset.open, trigger.dataset.zone?.trim());
     close.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', event => {
       if (event.target === dialog) dialog.close();
     });
     dialog.addEventListener('close', () => {
-      dialog.remove(); // Также выгружает плеер и останавливает звук.
+      dialog.remove();
       returnTo?.focus({ preventScroll: true });
     });
     document.body.append(dialog);
     dialog.showModal();
   }
 
-  document.querySelectorAll('[data-open="prices"],[data-open="cities"],[data-open="contact"],[data-video]').forEach(trigger => {
+  document.querySelectorAll('[data-open="prices"],[data-open="cities"],[data-open="contact"]').forEach(trigger => {
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.addEventListener('click', event => {
       event.preventDefault();
